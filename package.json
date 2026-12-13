@@ -1,0 +1,9 @@
+{
+  "name":"finorama",
+  "private":true,
+  "version":"1.0.0",
+  "type":"module",
+  "scripts":{"dev":"vite","build":"tsc -b && vite build","build:pages":"tsc -b && vite build --mode pages --base ./","start":"node scripts/local-env.mjs && npm run build && wrangler d1 migrations apply ledgerly-db --local --persist-to .wrangler/state && wrangler dev --local --persist-to .wrangler/state --ip 127.0.0.1 --port 8787","test":"node --test worker/index.test.js","deploy":"npm run build && wrangler deploy"},
+  "dependencies":{"@supabase/supabase-js":"^2.120.0","lucide-react":"^0.468.0","react":"^18.3.1","react-dom":"^18.3.1","recharts":"^2.15.0"},
+  "devDependencies":{"@cloudflare/workers-types":"^4.20260702.1","@types/react":"^18.3.18","@types/react-dom":"^18.3.5","@vitejs/plugin-react":"^4.3.4","typescript":"^5.7.2","vite":"^6.0.5","wrangler":"^4.50.0"}
+}

@@ -1,0 +1,14 @@
+node_modules
+dist
+.wrangler
+.dev.vars
+.env
+.env.*
+.dev.vars.*
+!.env.example
+supabase/.temp/
+supabase/.branches/
+*.tsbuildinfo
+.DS_Store
+*.sqlite*
+*.log
