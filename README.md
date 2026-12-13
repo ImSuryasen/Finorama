@@ -18,7 +18,7 @@ Finorama brings these records into one private workspace. Its intended impact is
 | Dashboard | Income, spending, savings rate, recent activity and manually configured net worth. |
 | Settings | Save accounts, categories, tags, assets, liabilities and the preferred overview period. The current dashboard totals are all-time. |
 | Documents | Upload, list, download and delete private files (up to 20 MiB per file). Uploading a statement does not turn it into transactions. |
-| Hosted accounts | The Pages build supports email/password sign-up and sign-in with Supabase. Each account sees only its own records and files. If Supabase is not configured, the site explicitly disables sign-in and saving. |
+| Hosted accounts | Choose **Sign in with GitHub** to create or reopen your Supabase workspace. Each account sees only its own records and files. Finorama never asks for your GitHub password or access to repositories. |
 
 ## Technology and data flow
 
@@ -26,7 +26,7 @@ Finorama brings these records into one private workspace. Its intended impact is
 | --- | --- | --- |
 | Interface | React, TypeScript, Vite, CSS, Lucide icons | Same interface |
 | Hosting | GitHub Pages, serving the built `docs/` directory | Wrangler on `127.0.0.1:8787` |
-| Identity | Supabase Auth; the browser sends credentials directly to Supabase | Owner-password session cookie |
+| Identity | GitHub OAuth via Supabase Auth (PKCE) | Owner-password session cookie |
 | Database | PostgreSQL with row-level security (RLS) | Cloudflare D1 emulation backed by SQLite |
 | Documents | Private Supabase Storage bucket, with user-scoped paths | Local R2 storage |
 
@@ -50,10 +50,10 @@ The launcher applies pending migrations and reuses `.wrangler/state`. Close and 
 ## Deploy to GitHub Pages
 
 1. Create a **new Supabase project** in an organization you control. Open its SQL Editor and run [the Finorama migration](./supabase/migrations/20261213000100_finorama.sql) once. It creates the transactions and preferences tables, private document bucket, grants and ownership policies together. Do not make the bucket public or disable RLS.
-2. In **Authentication**, enable email/password sign-in and email confirmation. Set the **Site URL** and add the exact allowed redirect URL `https://imsuryasen.github.io/Finorama/` (change it for a fork). Configure a custom SMTP sender for public registration: Supabase's default email service is restricted and is not for sending confirmation emails to arbitrary users.
+2. Set the Supabase **Authentication → URL Configuration → Site URL** and allowed redirect URL to `https://imsuryasen.github.io/Finorama/` (change it for a fork). In GitHub Developer Settings, register an OAuth app with that homepage and the **exact callback URL** from Supabase's GitHub provider settings, `https://<project-ref>.supabase.co/auth/v1/callback`. Disable wildcard redirects and leave device flow off. In Supabase **Authentication → Sign In / Providers → GitHub**, enable the provider and save the GitHub OAuth client ID and secret there only. Keep new signups enabled. GitHub sign-in needs no SMTP sender.
 3. Set `VITE_SUPABASE_URL` (the project's `https://…supabase.co` URL) and `VITE_SUPABASE_PUBLISHABLE_KEY` (begins with `sb_publishable_`) in your ignored `.env.pages.local`. These two values are designed for browsers. **Never** put a database password, personal access token, service-role key or `sb_secret_` key in a `VITE_` variable or in this repository.
 4. Run `npm test` and `npm run build:pages -- --outDir docs`. Commit the generated `docs/` and push to `main`. In **Settings → Pages**, choose **Deploy from a branch → main → /docs**. Rebuild and push when the frontend or either public variable changes. Without both variables the build shows a setup screen rather than accepting data.
-5. Verify with two test accounts: save an entry and document as A, sign out, and verify B has an empty workspace. Sign back in as A in another browser to confirm persistence. Check email delivery before inviting users.
+5. Verify with two GitHub accounts: save an entry and document as A, sign out, and verify B has an empty workspace. Sign back in as A in another browser to confirm persistence. Closing the tab may end the browser session; it does not delete anything from the database.
 
 To preview the hosted build locally, set the two public variables in an ignored `.env.pages.local`, run `npm run build:pages`, then `npx vite preview`. Do not point test runs at a workspace containing real financial data.
 
